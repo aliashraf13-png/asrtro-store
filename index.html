@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asrtro</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+    header { background: #111; color: #fff; padding: 1rem; text-align: center; font-size: 1.5rem; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; padding: 1rem; }
+    .product { background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+    footer { background: #111; color: #fff; text-align: center; padding: 1rem; margin-top: 2rem; }
+    .panel { position: fixed; bottom: 10px; left: 10px; background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    .panel input, .panel button { margin: 5px 0; width: 100%; padding: 5px; }
+  </style>
+</head>
+<body>
+  <header>🛍️ Asrtro Store</header>
+  <main>
+    <div class="products" id="products"></div>
+  </main>
+  <footer>© 2025 Asrtro - All rights reserved</footer>
+
+  <div class="panel">
+    <h4>لوحة التحكم</h4>
+    <input id="name" placeholder="اسم المنتج" />
+    <input id="price" placeholder="السعر" />
+    <input id="image" placeholder="رابط الصورة" />
+    <button onclick="addProduct()">➕ إضافة منتج</button>
+    <button onclick="clearProducts()">🗑️ مسح الكل</button>
+  </div>
+
+  <script>
+    const productsContainer = document.getElementById('products');
+
+    function loadProducts() {
+      const products = JSON.parse(localStorage.getItem('asrtro_products')) || [];
+      productsContainer.innerHTML = '';
+      products.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'product';
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}" style="max-width:100%; border-radius:5px;">
+          <h3>${p.name}</h3>
+          <p>${p.price} EGP</p>
+          <button onclick="removeProduct(${i})">حذف</button>
+        `;
+        productsContainer.appendChild(div);
+      });
+    }
+
+    function addProduct() {
+      const name = document.getElementById('name').value;
+      const price = document.getElementById('price').value;
+      const image = document.getElementById('image').value;
+      if (!name || !price || !image) return alert('من فضلك ادخل جميع البيانات');
+      const products = JSON.parse(localStorage.getItem('asrtro_products')) || [];
+      products.push({ name, price, image });
+      localStorage.setItem('asrtro_products', JSON.stringify(products));
+      loadProducts();
+    }
+
+    function removeProduct(index) {
+      const products = JSON.parse(localStorage.getItem('asrtro_products')) || [];
+      products.splice(index, 1);
+      localStorage.setItem('asrtro_products', JSON.stringify(products));
+      loadProducts();
+    }
+
+    function clearProducts() {
+      localStorage.removeItem('asrtro_products');
+      loadProducts();
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>
